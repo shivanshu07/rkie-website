@@ -109,6 +109,75 @@
     });
   }
 
+  // ---- Product category filters ----
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const productCards = document.querySelectorAll('.product-card[data-category]');
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-filter');
+      filterBtns.forEach(b => {
+        const isActive = b === btn;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-pressed', String(isActive));
+      });
+
+      let visibleIdx = 0;
+      productCards.forEach(card => {
+        const match = target === 'all' || card.getAttribute('data-category') === target;
+        card.classList.toggle('is-hidden', !match);
+        card.classList.remove('is-entering');
+        if (match) {
+          card.classList.add('in-view');
+          if (!prefersReducedMotion) {
+            void card.offsetWidth;
+            card.style.animationDelay = `${Math.min(visibleIdx * 45, 240)}ms`;
+            card.classList.add('is-entering');
+          }
+          visibleIdx++;
+        }
+      });
+    });
+  });
+
+  // ---- Product image lightbox preview ----
+  const lightbox = document.getElementById('product-lightbox');
+  if (lightbox && typeof lightbox.showModal === 'function') {
+    const lbImg = document.getElementById('lightbox-img');
+    const lbMedia = document.getElementById('lightbox-media');
+    const lbCat = document.getElementById('lightbox-cat');
+    const lbTitle = document.getElementById('lightbox-title');
+    const lbDesc = document.getElementById('lightbox-desc');
+    const lbCta = document.getElementById('lightbox-cta');
+    const lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('[data-lightbox-trigger]').forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        const card = trigger.closest('.product-card');
+        const img = trigger.querySelector('img');
+        const media = trigger.closest('.product-media');
+        const title = card.querySelector('h3').textContent.trim();
+        const cat = card.querySelector('.card-cat-badge').textContent.trim();
+        const desc = card.querySelector('p').textContent.trim();
+        const cta = card.querySelector('.card-link').getAttribute('href');
+
+        lbImg.src = img.currentSrc || img.src;
+        lbImg.alt = img.alt;
+        lbMedia.classList.toggle('is-light', media.classList.contains('product-media--light'));
+        lbCat.textContent = cat;
+        lbTitle.textContent = title;
+        lbDesc.textContent = desc;
+        lbCta.href = cta;
+        lightbox.showModal();
+      });
+    });
+
+    lbClose.addEventListener('click', () => lightbox.close());
+    lightbox.addEventListener('click', e => {
+      if (e.target === lightbox) lightbox.close();
+    });
+  }
+
   // ---- Toast helper & Copy buttons ----
   const toast = document.getElementById('toast');
   let toastTimer = null;
